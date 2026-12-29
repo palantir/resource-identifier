@@ -73,6 +73,20 @@ public class ResourceIdentifierBenchmark {
         return ResourceIdentifier.of(input.service, input.instance, input.type, input.locator);
     }
 
+    @Benchmark
+    @BenchmarkMode(Mode.AverageTime)
+    @OutputTimeUnit(TimeUnit.NANOSECONDS)
+    public ResourceIdentifier fromTwoLocatorComponents() {
+        return ResourceIdentifier.of(input.service, input.instance, input.type, input.locator, "version");
+    }
+
+    @Benchmark
+    @BenchmarkMode(Mode.AverageTime)
+    @OutputTimeUnit(TimeUnit.NANOSECONDS)
+    public ResourceIdentifier fromThreeLocatorComponents() {
+        return ResourceIdentifier.of(input.service, input.instance, input.type, input.locator, "version", "123456");
+    }
+
     public static void main(String[] _args) throws Exception {
         Options opt = new OptionsBuilder()
                 .include(ResourceIdentifierBenchmark.class.getSimpleName())
