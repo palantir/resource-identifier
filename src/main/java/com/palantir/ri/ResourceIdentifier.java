@@ -393,18 +393,26 @@ public final class ResourceIdentifier implements Comparable<ResourceIdentifier> 
             @Safe String type,
             String firstLocatorComponent,
             String... locatorComponents) {
+        // Read all lengths before concatenation so null components still throw instead of becoming "null".
         int locatorLength = firstLocatorComponent.length() + locatorComponents.length;
         for (String component : locatorComponents) {
             locatorLength += component.length();
         }
 
-        StringBuilder locator = new StringBuilder(locatorLength);
-        locator.append(firstLocatorComponent);
-        for (String component : locatorComponents) {
-            locator.append(SEPARATOR).append(component);
-        }
-
-        return of(service, instance, type, locator.toString());
+        String locator = switch (locatorComponents.length) {
+            case 0 -> firstLocatorComponent;
+            case 1 -> firstLocatorComponent + SEPARATOR + locatorComponents[0];
+            case 2 -> firstLocatorComponent + SEPARATOR + locatorComponents[0] + SEPARATOR + locatorComponents[1];
+            default -> {
+                StringBuilder builder = new StringBuilder(locatorLength);
+                builder.append(firstLocatorComponent);
+                for (String component : locatorComponents) {
+                    builder.append(SEPARATOR).append(component);
+                }
+                yield builder.toString();
+            }
+        };
+        return of(service, instance, type, locator);
     }
 
     @Nullable
