@@ -18,6 +18,7 @@ package com.palantir.ri;
 
 import static com.palantir.logsafe.testing.Assertions.assertThatLoggableExceptionThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.palantir.logsafe.SafeArg;
@@ -244,6 +245,26 @@ final class ResourceIdentifierTest {
                 .hasToString("ri.service..type.name1.name2");
         assertThat(ResourceIdentifier.of("service", "", "type", "name1", "name2", "name3"))
                 .hasToString("ri.service..type.name1.name2.name3");
+        assertThat(ResourceIdentifier.of("service", "", "type", "a", new String[0]))
+                .hasToString("ri.service..type.a");
+        assertThat(ResourceIdentifier.of("service", "", "type", "", "")).hasToString("ri.service..type..");
+        assertThat(ResourceIdentifier.of("service", "i", "type", "a.b", "", "c"))
+                .hasToString("ri.service.i.type.a.b..c");
+        assertThat(ResourceIdentifier.of("service", "i", "type", "a", "b", "c", ""))
+                .hasToString("ri.service.i.type.a.b.c.");
+    }
+
+    @Test
+    void testInvalidLocatorComponents() {
+        assertThatNullPointerException().isThrownBy(() -> ResourceIdentifier.of("service", "", "type", null, "a"));
+        assertThatNullPointerException()
+                .isThrownBy(() -> ResourceIdentifier.of("service", "", "type", "a", (String) null));
+        assertThatLoggableExceptionThrownBy(() -> ResourceIdentifier.of("service", "", "type", "a", "!", "b"))
+                .hasLogMessage("Illegal locator format")
+                .containsArgs(UnsafeArg.of("locator", "a.!.b"));
+        assertThatLoggableExceptionThrownBy(() -> ResourceIdentifier.of("bad.service", "", "type", "a", "!"))
+                .hasLogMessage("Illegal service format")
+                .containsArgs(SafeArg.of("service", "bad.service"));
     }
 
     @ParameterizedTest
