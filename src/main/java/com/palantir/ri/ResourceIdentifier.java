@@ -407,8 +407,12 @@ public final class ResourceIdentifier implements Comparable<ResourceIdentifier> 
         return of(service, instance, type, locator.toString());
     }
 
+    /**
+     * Parses the identifier in one pass. Returns {@code null} if the input is null or invalid.
+     * Use this method when invalid input is expected. Use {@link #isValid(String)} if only validation is needed.
+     */
     @Nullable
-    private static ResourceIdentifier tryOf(@Nullable String rid) {
+    public static ResourceIdentifier tryOf(@Nullable String rid) {
         if (rid == null) {
             return null;
         }

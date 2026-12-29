@@ -22,6 +22,15 @@ strings that follow the specified format, and, parse existing identifier strings
 
 **Maven Coordinates** `com.palantir.ri:resource-identifier:<version>`
 
+Parsing identifiers
+-------------------
+Use `ResourceIdentifier.of(text)` when an invalid identifier is an error.
+If you expect invalid input, `ResourceIdentifier.tryOf(text)` parses the text once and returns `null` for null or invalid input.
+Use `ResourceIdentifier.isValid(text)` when you only need to check the format.
+
+Reuse the parsed identifier across request handlers. To compare a component, use methods such as
+`rid.hasType("folder")`. These methods compare the text without copying the component into a new string.
+
 Format
 ------
 Resource Identifiers contain 4 components, prefixed by a format identifier `ri` and separated with periods:

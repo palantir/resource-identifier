@@ -74,12 +74,14 @@ final class ResourceIdentifierTest {
     @MethodSource("goodIds")
     void testIsValidGood(String rid) {
         assertThat(ResourceIdentifier.isValid(rid)).isTrue();
+        assertThat(ResourceIdentifier.tryOf(rid)).isEqualTo(ResourceIdentifier.of(rid));
     }
 
     @ParameterizedTest
     @MethodSource("badIds")
     void testIsValidBad(String rid) {
         assertThat(ResourceIdentifier.isValid(rid)).isFalse();
+        assertThat(ResourceIdentifier.tryOf(rid)).isNull();
         assertThatLoggableExceptionThrownBy(() -> ResourceIdentifier.of(rid))
                 .isInstanceOf(SafeIllegalArgumentException.class)
                 .hasLogMessage("Illegal resource identifier format")
